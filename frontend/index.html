@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        if (!sessionStorage.getItem("loggedIn")) {
+            window.location.href = "login.html";
+        }
+    </script>
+    <meta charset="UTF-8">
+    <title>SHE360 – Lifelong Companion for Women 💜</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        .active-tab {
+            background-color: #7c3aed;
+            color: white;
+        }
+        
+        @keyframes ringPulse {
+            0% { box-shadow: 0 0 0 0 rgba(34,197,94, 0.7); }
+            70% { box-shadow: 0 0 0 25px rgba(34,197,94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34,197,94, 0); }
+        }
+
+        #callerPhoto {
+            animation: ringPulse 1.5s infinite;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-r from-purple-50 via-pink-50 to-purple-100 min-h-screen">
+
+<!-- ================= NAVBAR ================= -->
+<nav class="bg-white shadow-md p-4 flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-purple-700">
+        SHE360 💜
+    </h1>
+
+    <div class="space-x-3">
+        <!-- GIRL TAB (UNCHANGED) -->
+        <button id="tab-girl"
+            onclick="switchTab('girl')"
+            class="px-4 py-2 rounded hover:bg-purple-200 transition">
+            Girl Child
+        </button>
+
+        <!-- STUDENT TAB (NEW) -->
+        <button id="tab-student"
+            onclick="switchTab('student')"
+            class="px-4 py-2 rounded hover:bg-purple-200 transition">
+            Student
+        </button>
+        <button id="tab-mother"
+            onclick="switchTab('motherhood')"
+            class="px-4 py-2 rounded hover:bg-purple-200 transition">
+            Motherhood
+        </button>
+        <button onclick="switchTab('safety')"
+            class="px-4 py-2 rounded hover:bg-purple-200 transition">
+            Safety
+        </button>
+        <button id="tab-senior"
+            onclick="switchTab('senior')"
+            class="px-4 py-2 rounded hover:bg-purple-200 transition">
+            Senior
+        </button>
+        <button onclick="switchTab('working')"
+            class="px-4 py-2 rounded hover:bg-purple-200 transition">
+            Working Women
+        </button>
+        <button id="fakeCallBtn"
+            class="bg-green-600 text-white px-6 py-3 rounded-lg text-lg">
+            📞 Fake Call
+        </button>
+        <button onclick="recordAndSendToML()"
+            class="bg-red-600 text-white px-4 py-2 rounded">
+                🎤AI ML Scream Detection
+        </button>
+        <button onclick="switchTab('menopause')"
+            class="px-4 py-2 rounded hover:bg-purple-200 transition">
+            Menopause
+            <li onclick="switchTab('postpartum')" class="cursor-pointer">Postpartum</li>
+        </button>
+        <h3 class="mt-4 font-semibold">Set Secret Emergency Word</h3>
+
+<input id="secretWord"
+    placeholder="Enter secret word"
+    class="border p-2 w-full mt-2 rounded">
+
+<button onclick="saveSecretWord()"
+    class="bg-purple-600 text-white px-4 py-2 mt-2 rounded">
+    Save Secret Word
+</button>
+
+<button onclick="startSecretListening()"
+    class="bg-red-600 text-white px-4 py-2 mt-3 rounded">
+    🎤 Start Secret Voice Detection
+</button>
+
+<div id="secretStatus" class="mt-2 text-sm"></div>
+    </div>
+</nav>
+
+<!-- ================= HERO SECTION ================= -->
+<section class="text-center py-10">
+    <h2 class="text-4xl font-bold text-purple-700 mb-4">
+        Empowering Every Stage of Life
+    </h2>
+    <p class="text-gray-600 max-w-2xl mx-auto">
+        SHE360 provides intelligent health, safety, education and financial
+        support modules for women across all life stages.
+    </p>
+</section>
+
+<!-- ================= MAIN CONTENT ================= -->
+<div class="max-w-6xl mx-auto px-6 pb-12">
+    <div id="content"></div>
+</div>
+
+<!-- ================= FEATURE MODAL ================= -->
+<div id="featureModal"
+     class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+
+    <div class="bg-white w-11/12 md:w-1/2 p-6 rounded-xl relative shadow-2xl">
+
+        <button onclick="closeModal()"
+            class="absolute top-3 right-4 text-xl text-gray-500 hover:text-red-500">
+            ✖
+        </button>
+
+        <div id="modalContent"></div>
+
+    </div>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<footer class="bg-white text-center p-4 shadow-inner">
+    <p class="text-gray-500 text-sm">
+        © 2026 SHE360 – Built for Hackathon Excellence 🚀
+    </p>
+</footer>
+
+<!-- ================= JS ================= -->
+<script src="app.js"></script>
+<!-- ================= PRO FAKE CALL SCREEN ================= -->
+<div id="fakeCallScreen"
+class="hidden fixed inset-0 bg-black text-white flex flex-col justify-center items-center z-50">
+
+    <!-- Caller Image -->
+    <!-- Caller Photo -->
+<div class="relative mb-6">
+    <img id="callerPhoto"
+        src="mom.jpg"
+        class="w-44 h-44 rounded-full border-4 border-white shadow-2xl ring-4 ring-green-400 animate-pulse object-cover">
+</div>
+
+    <h1 class="text-3xl mt-6 font-semibold">Incoming Call</h1>
+    <h2 class="text-xl mt-2 text-gray-300">Mom ❤️</h2>
+
+    <!-- Ringing Animation -->
+    <div class="mt-6 text-green-400 animate-bounce">
+        📳 Ringing...
+    </div>
+
+    <!-- Call Timer (Hidden Initially) -->
+    <div id="callTimer"
+        class="hidden mt-4 text-lg text-green-300">
+        00:00
+    </div>
+
+    <!-- Buttons -->
+    <div class="flex gap-12 mt-8">
+        <button id="acceptCall"
+            class="bg-green-500 hover:bg-green-600 px-6 py-4 rounded-full text-lg shadow-lg">
+            Accept
+        </button>
+
+        <button id="rejectCall"
+            class="bg-red-500 hover:bg-red-600 px-6 py-4 rounded-full text-lg shadow-lg">
+            Reject
+        </button>
+    </div>
+</div>
+
+
+<audio id="ringtone" src="ringtone.mp3" loop></audio>
+<audio id="connectSound" src="call-connect.mp3"></audio>
+<div class="bg-white shadow-lg rounded-xl p-6 mt-8">
+  <h2 class="text-xl font-bold text-pink-600 mb-4">Postpartum Health Log</h2>
+
+  <input id="pp-userId" type="text" placeholder="User ID"
+    class="border p-2 w-full mb-3 rounded" />
+
+  <input id="pp-pain" type="number" placeholder="Pain Level (1-10)"
+    class="border p-2 w-full mb-3 rounded" />
+
+  <input id="pp-sleep" type="number" placeholder="Sleep Hours"
+    class="border p-2 w-full mb-3 rounded" />
+
+  <input id="pp-breastfeeding" type="number" placeholder="Breastfeeding Count"
+    class="border p-2 w-full mb-3 rounded" />
+
+  <input id="pp-mood" type="number" placeholder="Mood Score (1-5)"
+    class="border p-2 w-full mb-3 rounded" />
+
+  <textarea id="pp-journal" placeholder="How are you feeling?"
+    class="border p-2 w-full mb-3 rounded"></textarea>
+
+  <button onclick="submitPostpartum()"
+    class="bg-pink-500 text-white px-4 py-2 rounded">
+    Submit Log
+  </button>
+
+  <div id="pp-result" class="mt-4 font-semibold"></div>
+</div>
+<div class="bg-white shadow-lg rounded-xl p-6 mt-8">
+  <h2 class="text-xl font-bold text-blue-600 mb-4">Postpartum Dashboard</h2>
+
+  <button onclick="loadDashboard()"
+    class="bg-blue-500 text-white px-4 py-2 rounded">
+    Load Dashboard
+  </button>
+
+  <div id="pp-dashboard" class="mt-4"></div>
+</div>
+<div class="bg-white shadow-lg rounded-xl p-6 mt-8">
+  <h2 class="text-xl font-bold text-green-600 mb-4">Overall Health Score</h2>
+
+  <button onclick="loadLifecycleScore()"
+    class="bg-green-500 text-white px-4 py-2 rounded">
+    Check Score
+  </button>
+
+  <div id="lifecycle-score" class="mt-4 text-2xl font-bold"></div>
+</div>
+<div class="bg-white shadow-lg rounded-xl p-6 mt-8">
+  <h2 class="text-xl font-bold text-purple-600 mb-4">Consult Doctor</h2>
+
+  <button onclick="getVideoToken()"
+    class="bg-purple-500 text-white px-4 py-2 rounded">
+    Talk to Doctor Now
+  </button>
+
+  <div id="video-status" class="mt-3"></div>
+</div>
+<div class="bg-white shadow-lg rounded-xl p-6 mt-8">
+  <h2 class="text-xl font-bold text-orange-600 mb-4">Postpartum Education</h2>
+
+  <button onclick="loadEducation()"
+    class="bg-orange-500 text-white px-4 py-2 rounded">
+    Load Resources
+  </button>
+
+  <div id="education-section" class="mt-4"></div>
+</div>
+<div id="sosButton"
+     onclick="triggerSOSFromScream()"
+     class="cursor-pointer bg-gray-200 p-6 rounded-xl shadow hover:shadow-xl transition">
+    SOS Emergency Alert
+</div>
+
+
+</body>
+</html>

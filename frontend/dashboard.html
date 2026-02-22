@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SHE360 Dashboard</title>
+</head>
+<body>
+
+<h2>Welcome to SHE360 💜</h2>
+
+<h3 id="stage"></h3>
+<div id="content"></div>
+
+<script>
+const API = "http://localhost:5000";
+const lifecycle = localStorage.getItem("lifecycle");
+
+document.getElementById("stage").innerText = "Your Stage: " + lifecycle;
+
+async function loadDashboard() {
+
+    let route = "";
+
+    if (lifecycle === "Girl Child") route = "/api/girl/dashboard";
+    else if (lifecycle === "Student") route = "/api/student/dashboard";
+    else if (lifecycle === "Motherhood") route = "/api/motherhood/dashboard";
+    else if (lifecycle === "Senior") route = "/api/senior/dashboard";
+    else route = "/api/working/dashboard";
+
+    const res = await fetch(API + route);
+    const data = await res.json();
+
+    document.getElementById("content").innerHTML =
+        "<pre>" + JSON.stringify(data, null, 2) + "</pre>";
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>
