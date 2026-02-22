@@ -1,4 +1,4 @@
-# 🌸 SHE360 – One Platform for Every Woman
+# SHE360 – One Platform for Every Woman
 
 ## 📌 Problem
 Women lack a unified platform for health, safety, and career support.
@@ -23,3 +23,4 @@ SHE360 integrates:
 2. Configure environment variables
 3. Run server
 4. Open localhost
+
